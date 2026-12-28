@@ -58,6 +58,34 @@ class MarkdownPreviewTests(unittest.TestCase):
             self.assertFalse(session._source_mode)
             render.assert_called_once()
 
+    def test_plain_heading_edit_does_not_rerender_or_downgrade(self):
+        context = Mock()
+        context.ServiceManager.createInstanceWithContext.return_value = Mock()
+        source = Mock()
+        source.getText.return_value.getString.return_value = "Denemeler"
+        session = self.module.LiveMarkdownSession(context, source)
+        session._generation = 1
+
+        with patch.object(session, "_render") as render, \
+             patch.object(
+                 self.module, "markitdown_markdown", return_value="# Denemeler"
+             ) as convert:
+            session.notify(1)
+
+        convert.assert_called_once_with(source)
+        render.assert_not_called()
+        self.assertEqual(session._markdown_text, "# Denemeler")
+
+    def test_writer_heading_is_read_directly_as_markdown(self):
+        document = Mock()
+        with patch.object(
+            self.module, "markdown_for_writer", return_value="# Denemeler"
+        ) as convert:
+            result = self.module.markitdown_markdown(document)
+
+        convert.assert_called_once_with(document, warnings=[])
+        self.assertEqual(result, "# Denemeler")
+
     def test_cancelled_and_stopped_generations_are_not_rendered(self):
         context = Mock()
         source = Mock()

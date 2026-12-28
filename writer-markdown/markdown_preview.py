@@ -30,28 +30,9 @@ def looks_like_markdown(text):
 
 
 def markitdown_markdown(document):
-    """Create Markdown from the editable Writer document with MarkItDown."""
+    """Create Markdown from Writer's actual paragraph and character styles."""
     warnings = []
-    markdown = markdown_for_writer(document, warnings=warnings)
-    try:
-        from markitdown import MarkItDown
-
-        html = html_for_markdown(markdown)
-        with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", suffix=".html", delete=False
-        ) as output:
-            path = output.name
-            output.write(html)
-        try:
-            converted = MarkItDown().convert(path)
-            result = getattr(converted, "text_content", "")
-            if result and "\ufffd" not in result:
-                return result
-        finally:
-            os.unlink(path)
-    except Exception:
-        LOG.exception("MarkItDown, Writer belgesini Markdown'a çeviremedi")
-    return markdown
+    return markdown_for_writer(document, warnings=warnings)
 
 
 def _escape_markdown_text(text):
