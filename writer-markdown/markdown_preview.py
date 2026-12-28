@@ -15,6 +15,45 @@ from com.sun.star.util import XModifyListener
 LOG = logging.getLogger(__name__)
 
 
+def looks_like_markdown(text):
+    patterns = (
+        r"(?m)^#{1,6}\s",
+        r"(?m)^>\s",
+        r"(?m)^[-*+]\s",
+        r"(?m)^\s*\d+[.)]\s",
+        r"\*\*[^*\n]+\*\*",
+        r"(?<!\*)_[^_\n]+_(?!\*)",
+        r"`[^`\n]+`",
+        r"\[[^\]\n]+\]\([^)]+\)",
+    )
+    return any(re.search(pattern, text) for pattern in patterns)
+
+
+def markitdown_markdown(document):
+    """Create Markdown from the editable Writer document with MarkItDown."""
+    warnings = []
+    markdown = markdown_for_writer(document, warnings=warnings)
+    try:
+        from markitdown import MarkItDown
+
+        html = html_for_markdown(markdown)
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", suffix=".html", delete=False
+        ) as output:
+            path = output.name
+            output.write(html)
+        try:
+            converted = MarkItDown().convert(path)
+            result = getattr(converted, "text_content", "")
+            if result and "\ufffd" not in result:
+                return result
+        finally:
+            os.unlink(path)
+    except Exception:
+        LOG.exception("MarkItDown, Writer belgesini Markdown'a çeviremedi")
+    return markdown
+
+
 def _escape_markdown_text(text):
     return re.sub(r"([\\`*_{}\[\]()#+.!|>~-])", r"\\\1", text)
 
@@ -307,6 +346,185 @@ class DocumentModifyListener(unohelper.Base, XModifyListener):
 
     def disposing(self, event):
         pass
+
+
+class LiveMarkdownSession(unohelper.Base, XEventListener, XCallback):
+    def __init__(self, context, source, status=None, delay=0.3):
+        self._context = context
+        self._source = source
+        self._status = status or (lambda message: None)
+        self._delay = delay
+        self._lock = threading.Lock()
+        self._timer = None
+        self._generation = 0
+        self._closed = False
+        self._syncing = False
+        self._source_mode = False
+        self._listener = DocumentModifyListener(self, "source")
+        self._markdown_text = source.getText().getString()
+        self._async = context.ServiceManager.createInstanceWithContext(
+            "com.sun.star.awt.AsyncCallback", context
+        )
+        if self._async is None:
+            raise RuntimeError("LibreOffice asenkron arayüzü kullanılamıyor.")
+
+    def start(self):
+        html_for_markdown("")
+        try:
+            from markitdown import MarkItDown
+            MarkItDown
+        except ImportError as error:
+            raise RuntimeError(
+                "MarkItDown modülü bulunamadı. LibreOffice Python ortamına "
+                "'pip install markitdown' komutuyla kurun."
+            ) from error
+        self._source.addEventListener(self)
+        self._source.addModifyListener(self._listener)
+        if looks_like_markdown(self._markdown_text):
+            self._render()
+        else:
+            self._status("Canlı Markdown biçimlendirmesi etkin.")
+
+    def _document_modified(self, direction):
+        with self._lock:
+            if self._closed or self._syncing:
+                return
+            self._generation += 1
+            generation = self._generation
+            if self._timer is not None:
+                self._timer.cancel()
+            self._timer = threading.Timer(
+                self._delay, self._enqueue, (generation,)
+            )
+            self._timer.daemon = True
+            self._timer.start()
+
+    def _enqueue(self, generation):
+        with self._lock:
+            if self._closed or generation != self._generation:
+                return
+        try:
+            self._async.addCallback(self, generation)
+        except Exception:
+            LOG.exception("Canlı Markdown biçimlendirmesi kuyruğa eklenemedi")
+
+    def notify(self, generation):
+        with self._lock:
+            if self._closed or generation != self._generation:
+                return
+        text = self._source.getText().getString()
+        if self._source_mode:
+            self._markdown_text = text
+            self._status("Kaynak Markdown düzenleniyor.")
+            return
+        if looks_like_markdown(text):
+            self._render()
+        else:
+            self._markdown_text = markitdown_markdown(self._source)
+            self._status("Canlı Markdown biçimlendirmesi etkin.")
+
+    def _render(self):
+        text = self._source.getText().getString()
+        html = html_for_markdown(text)
+        path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", suffix=".html", delete=False
+            ) as output:
+                path = output.name
+                output.write(html)
+            self._syncing = True
+            try:
+                writer_text = self._source.getText()
+                cursor_offset = self._cursor_offset()
+                writer_text.setString("")
+                cursor = writer_text.createTextCursor()
+                cursor.insertDocumentFromURL(
+                    uno.systemPathToFileUrl(path),
+                    (property_value("FilterName", "HTML (StarWriter)"),),
+                )
+                self._source.setModified(True)
+                self._markdown_text = text
+                self._restore_cursor(cursor_offset)
+            finally:
+                self._syncing = False
+            self._status("Canlı Markdown biçimlendirmesi etkin.")
+        finally:
+            if path is not None:
+                os.unlink(path)
+
+    def _cursor_offset(self):
+        try:
+            controller = self._source.getCurrentController()
+            view_cursor = controller.getViewCursor()
+            text = self._source.getText()
+            start = text.createTextCursor()
+            start.gotoStart(False)
+            start.gotoRange(view_cursor, True)
+            return len(start.getString())
+        except Exception:
+            return 0
+
+    def _restore_cursor(self, offset):
+        try:
+            controller = self._source.getCurrentController()
+            text = self._source.getText()
+            cursor = text.createTextCursor()
+            cursor.gotoStart(False)
+            cursor.goRight(max(0, offset), False)
+            controller.select(cursor)
+        except Exception:
+            pass
+
+    def enter_source_mode(self):
+        if self._source_mode:
+            return
+        if not looks_like_markdown(self._markdown_text):
+            self._markdown_text = markitdown_markdown(self._source)
+        self._syncing = True
+        try:
+            self._source.getText().setString(self._markdown_text)
+        finally:
+            self._syncing = False
+        self._source_mode = True
+        self._status("Kaynak Markdown düzenleniyor.")
+
+    def enter_wysiwyg_mode(self):
+        if not self._source_mode:
+            return
+        self._source_mode = False
+        self._markdown_text = self._source.getText().getString()
+        self._render()
+
+    def get_markdown(self):
+        if looks_like_markdown(self._markdown_text):
+            return self._markdown_text
+        return markitdown_markdown(self._source)
+
+    def disposing(self, event):
+        self.stop()
+
+    def notifyEvent(self, event):
+        pass
+
+    def stop(self):
+        with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            self._generation += 1
+            if self._timer is not None:
+                self._timer.cancel()
+                self._timer = None
+        try:
+            self._source.removeModifyListener(self._listener)
+        except DisposedException:
+            pass
+        try:
+            self._source.removeEventListener(self)
+        except DisposedException:
+            pass
+        self._status("Canlı Markdown biçimlendirmesi durduruldu.")
 
 
 class PreviewSession(unohelper.Base, XEventListener, XCallback):

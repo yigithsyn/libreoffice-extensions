@@ -67,10 +67,9 @@ try {
     $markdownSource = Join-Path $root 'writer-markdown'
     $markdownFiles = @(
         'META-INF\manifest.xml',
+        'Addons.xcu',
+        'Jobs.xcu',
         'description.xml',
-        'registry\org\openoffice\Office\UI\Factories.xcu',
-        'registry\org\openoffice\Office\UI\Sidebar.xcu',
-        'icons\markdown.svg',
         'markdown_writer.py',
         'markdown_preview.py'
     )

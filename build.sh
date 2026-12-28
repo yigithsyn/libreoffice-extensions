@@ -58,10 +58,9 @@ with ZipFile(sys.argv[4], "w", ZIP_DEFLATED) as archive:
 
 markdown_files = (
     "META-INF/manifest.xml",
+    "Addons.xcu",
+    "Jobs.xcu",
     "description.xml",
-    "registry/org/openoffice/Office/UI/Factories.xcu",
-    "registry/org/openoffice/Office/UI/Sidebar.xcu",
-    "icons/markdown.svg",
     "markdown_writer.py",
     "markdown_preview.py",
 )

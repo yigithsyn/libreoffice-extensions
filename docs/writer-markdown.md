@@ -1,52 +1,39 @@
 # Writer Markdown
 
-Markdown Writer, Writer belgesindeki Markdown kaynağı ile ayrı Writer
-önizlemesini iki yönlü eşitler. Kaynakta yazdıklarınız önizlemeye; önizlemede
-yaptığınız desteklenen biçim düzenlemeleri Markdown kaynağına aktarılır.
-Kaynak belgeyi normal Writer kaydetme komutuyla kendiniz kaydedin.
+Writer Markdown, Writer'da Markdown sözdizimini yazıldığı sırada biçimlendirir.
+Ayırıcı önizleme penceresi veya kenar çubuğu kullanılmaz; düzenleme tek Writer
+belgesi içinde yapılır.
 
 ## Kurulum
 
 `writer-markdown.oxt` dosyasını **Araçlar → Eklentiler** üzerinden kurun.
-Eklenti `markdown-it-py` paketini LibreOffice'in kullandığı Python ortamında
-gerektirir. Windows'ta varsayılan kurulum için:
+LibreOffice'in kullandığı Python ortamına bağımlılıkları kurun:
 
 ```powershell
-& "C:\Program Files\LibreOffice\program\python.exe" -m pip install --user "markdown-it-py>=3,<5"
+& "C:\Program Files\LibreOffice\program\python.exe" -m pip install --user "markdown-it-py>=3,<5" "markitdown>=0.1"
 ```
 
-Linux/Pardus'ta paketi LibreOffice Python ortamına dağıtımınızın uygun paket
-yöneticisi veya pip ile kurun. Sonrasında LibreOffice'i yeniden başlatın.
-Paket eksikse hata kenar çubuğunda gösterilir.
+Linux/Pardus'ta aynı paketleri dağıtımınızın uygun paket yöneticisi veya pip ile
+LibreOffice Python ortamına kurun. Sonrasında LibreOffice'i yeniden başlatın.
 
 ## Kullanım
 
-1. Writer'da yeni bir belgeye Markdown kaynak metnini düz metin olarak yazın
-   veya yapıştırın. Kaynağı normal Writer kaydetme işlemiyle saklayın.
-   Bir `.md` dosyasını Markdown içe aktarma filtresiyle açmak kaynak yerine
-   biçimlendirilmiş belgeyi gösterebilir.
-2. **Görünüm → Kenar Çubuğu** üzerinden **Markdown** panelini açın ve
-   **Önizlemeyi başlat** düğmesine basın.
-3. Ayrı açılan önizleme penceresini kaynak pencerenin yanına yerleştirin.
-   Her iki belgede de düzenleme yapabilirsiniz; son değişiklikten yaklaşık
-   300 ms sonra karşı belge eşitlenir.
-4. İki belge kısa süre içinde ayrı ayrı değişirse panel çakışma bildirir.
-   **Markdown → Önizleme** veya **Önizleme → Markdown** düğmesiyle korunacak
-   tarafı seçin.
-5. **Durdur** ile güncellemeyi durdurabilirsiniz; pencereler açık kalır.
+1. Writer'da yeni veya mevcut bir belge açın.
+2. Markdown sözdizimini doğrudan belgeye yazın.
+3. Yaklaşık 300 ms sonra başlık, kalın, italik, listeler, alıntılar, bağlantılar
+   ve kod biçimleri Writer içinde uygulanır.
+4. Biçimlendirilmiş metni normal Writer düzenleme araçlarıyla değiştirebilirsiniz.
+5. Markdown sözdizimini doğrudan görmek veya düzenlemek için
+   **Markdown → Markdown kaynağını düzenle** seçeneğini kullanın.
+6. **Markdown → Biçimli belgeyi düzenle** seçeneği WYSIWYG düzenleme moduna döner.
+7. Gerekirse **Markdown → Canlı biçimlendirmeyi durdur** seçeneğini kullanın.
 
-Başlıklar, paragraflar, kalın ve italik metin, listeler, bağlantılar, alıntılar
-ve kod blokları CommonMark üzerinden Writer'a aktarılır. Ham HTML çalıştırılmaz;
-görseller yüklenmez. Tablo, matematik, sözdizimi renklendirme ve otomatik
-içindekiler ilk sürüm kapsamında değildir. Önizlemede bu biçimlerin dışındaki
-özel Writer biçimleri Markdown'a aktarılırken kaybolabilir; dönüştürülemeyen
-biçim ve nesnelerin bulunduğu yere `<Markdown Exception>` işareti eklenir.
-İşaret, biçimin kaybolacağını belirtir; metin içeriği mümkün olduğunca korunur.
-Bu uyarılar ve işlem hataları, kenar bölmesinin altındaki salt okunur günlük
-alanında da gösterilir. Günlükteki numaralar önizlemedeki içerik bloklarını
-belirtir; belge metni günlüğe yazılmaz.
+Eklenti, Markdown göstergeleri içeren Writer belgelerinde işlevseldir. Düz
+metin ve biçimlendirilmiş belgeler bozulmadan düzenlenmeye devam eder.
 
-Önizleme belgesindeki düzenlemeler desteklenen Markdown biçimlerine çevrilip
-kaynak belgeye aktarılır. Desteklenmeyen Writer özelliklerini korumak için
-önemli belgelerin yedeğini alın. Kaynak veya önizleme belgesinin kapatılması
-canlı güncellemeyi durdurur.
+## Teknoloji
+
+- `markdown-it-py`: Markdown metnini güvenli HTML'e dönüştürür.
+- `markitdown`: düzenlenebilir Writer içeriğinin Markdown'a dönüşümünde
+  kullanılmak üzere entegrasyondadır.
+- Kenar çubuğu kayıtları ve ayrı önizleme belgesi bu sürümde kaldırılmıştır.

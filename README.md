@@ -11,7 +11,7 @@ her eklentinin kendi belgesindedir.
 
 ## Writer eklentileri
 
-- [Writer Markdown](./docs/writer-markdown.md) — Writer belgesindeki Markdown kaynağını ayrı bir Writer belgesinde canlı önizler.
+- [Writer Markdown](./docs/writer-markdown.md) — Writer belgesinde Markdown sözdizimini yazarken canlı olarak biçimlendirir; kenar çubuğu kullanılmaz.
 
 Önceden kurulmuş Python Calc İşlevleri eklentisi, LibreOffice'te **Araçlar →
 Eklentiler** üzerinden ayrıca kaldırılmalıdır.

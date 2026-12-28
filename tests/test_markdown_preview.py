@@ -35,6 +35,29 @@ class MarkdownPreviewTests(unittest.TestCase):
         self.assertNotIn("<script>", result)
         self.assertNotIn("<img", result)
 
+    def test_detects_live_markdown_syntax(self):
+        self.assertTrue(self.module.looks_like_markdown("# Başlık"))
+        self.assertTrue(self.module.looks_like_markdown("**kalın**"))
+        self.assertTrue(self.module.looks_like_markdown("- öğe"))
+        self.assertFalse(self.module.looks_like_markdown("Düz metin"))
+
+    def test_live_session_switches_between_source_and_wysiwyg(self):
+        context = Mock()
+        context.ServiceManager.createInstanceWithContext.return_value = Mock()
+        source = Mock()
+        source.getText.return_value.getString.return_value = "# Başlık"
+        session = self.module.LiveMarkdownSession(context, source)
+
+        with patch.object(session, "_render") as render:
+            session.enter_source_mode()
+            self.assertTrue(session._source_mode)
+            source.getText.return_value.setString.assert_called_once_with("# Başlık")
+
+            source.getText.return_value.getString.return_value = "# Yeni Başlık"
+            session.enter_wysiwyg_mode()
+            self.assertFalse(session._source_mode)
+            render.assert_called_once()
+
     def test_cancelled_and_stopped_generations_are_not_rendered(self):
         context = Mock()
         source = Mock()
