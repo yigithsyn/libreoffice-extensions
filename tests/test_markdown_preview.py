@@ -41,6 +41,14 @@ class MarkdownPreviewTests(unittest.TestCase):
         self.assertTrue(self.module.looks_like_markdown("- öğe"))
         self.assertFalse(self.module.looks_like_markdown("Düz metin"))
 
+    def test_keeps_markdown_source_per_paragraph(self):
+        self.assertEqual(
+            self.module.split_markdown_blocks(
+                "# Deneme\n\nİkinci satır\n\n- öğe"
+            ),
+            ["# Deneme", "İkinci satır", "- öğe"],
+        )
+
     def test_live_session_switches_between_source_and_wysiwyg(self):
         context = Mock()
         context.ServiceManager.createInstanceWithContext.return_value = Mock()
@@ -65,16 +73,13 @@ class MarkdownPreviewTests(unittest.TestCase):
         source.getText.return_value.getString.return_value = "Denemeler"
         session = self.module.LiveMarkdownSession(context, source)
         session._generation = 1
+        session._paragraphs = Mock(return_value=[])
 
-        with patch.object(session, "_render") as render, \
-             patch.object(
-                 self.module, "markitdown_markdown", return_value="# Denemeler"
-             ) as convert:
+        with patch.object(session, "_render") as render:
             session.notify(1)
 
-        convert.assert_called_once_with(source)
         render.assert_not_called()
-        self.assertEqual(session._markdown_text, "# Denemeler")
+        self.assertEqual(session._markdown_text, "")
 
     def test_writer_heading_is_read_directly_as_markdown(self):
         document = Mock()

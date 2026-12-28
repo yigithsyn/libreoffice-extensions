@@ -23,10 +23,12 @@ LibreOffice Python ortamına kurun. Sonrasında LibreOffice'i yeniden başlatın
 3. Yaklaşık 300 ms sonra başlık, kalın, italik, listeler, alıntılar, bağlantılar
    ve kod biçimleri Writer içinde uygulanır.
 4. Biçimlendirilmiş metni normal Writer düzenleme araçlarıyla değiştirebilirsiniz.
-5. Markdown sözdizimini doğrudan görmek veya düzenlemek için
+5. İmleci bir satıra götürdüğünüzde o satırın saklanan Markdown sözdizimi
+   görünür. Satır dışına geçtiğinizde biçimlendirilmiş hâli korunur.
+6. Markdown sözdizimini doğrudan görmek veya tüm belgeyi düzenlemek için
    **Markdown → Markdown kaynağını düzenle** seçeneğini kullanın.
-6. **Markdown → Biçimli belgeyi düzenle** seçeneği WYSIWYG düzenleme moduna döner.
-7. Gerekirse **Markdown → Canlı biçimlendirmeyi durdur** seçeneğini kullanın.
+7. **Markdown → Biçimli belgeyi düzenle** seçeneği WYSIWYG düzenleme moduna döner.
+8. Gerekirse **Markdown → Canlı biçimlendirmeyi durdur** seçeneğini kullanın.
 
 Eklenti, Markdown göstergeleri içeren Writer belgelerinde işlevseldir. Düz
 metin ve biçimlendirilmiş belgeler bozulmadan düzenlenmeye devam eder.

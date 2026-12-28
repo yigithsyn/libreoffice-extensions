@@ -29,6 +29,11 @@ def looks_like_markdown(text):
     return any(re.search(pattern, text) for pattern in patterns)
 
 
+def split_markdown_blocks(text):
+    blocks = re.split(r"\n\s*\n", text)
+    return [block.strip() for block in blocks if block.strip()]
+
+
 def markitdown_markdown(document):
     """Create Markdown from Writer's actual paragraph and character styles."""
     warnings = []
@@ -343,6 +348,9 @@ class LiveMarkdownSession(unohelper.Base, XEventListener, XCallback):
         self._source_mode = False
         self._listener = DocumentModifyListener(self, "source")
         self._markdown_text = source.getText().getString()
+        self._active_index = None
+        self._paragraph_sources = []
+        self._poll_timer = None
         self._async = context.ServiceManager.createInstanceWithContext(
             "com.sun.star.awt.AsyncCallback", context
         )
@@ -362,9 +370,11 @@ class LiveMarkdownSession(unohelper.Base, XEventListener, XCallback):
         self._source.addEventListener(self)
         self._source.addModifyListener(self._listener)
         if looks_like_markdown(self._markdown_text):
+            self._paragraph_sources = split_markdown_blocks(self._markdown_text)
             self._render()
         else:
             self._status("Canlı Markdown biçimlendirmesi etkin.")
+        self._start_cursor_poll()
 
     def _document_modified(self, direction):
         with self._lock:
@@ -391,6 +401,10 @@ class LiveMarkdownSession(unohelper.Base, XEventListener, XCallback):
 
     def notify(self, generation):
         with self._lock:
+            if generation == -1:
+                if not self._closed:
+                    self._sync_active_cursor()
+                return
             if self._closed or generation != self._generation:
                 return
         text = self._source.getText().getString()
@@ -398,11 +412,135 @@ class LiveMarkdownSession(unohelper.Base, XEventListener, XCallback):
             self._markdown_text = text
             self._status("Kaynak Markdown düzenleniyor.")
             return
+        index = self._cursor_paragraph_index()
+        paragraphs = list(self._paragraphs())
+        if 0 <= index < len(paragraphs):
+            paragraph_text = paragraphs[index].getString()
+            if looks_like_markdown(paragraph_text):
+                self._format_paragraph(index, paragraph_text)
+                if 0 <= index < len(self._paragraph_sources):
+                    self._paragraph_sources[index] = paragraph_text
+            elif 0 <= index < len(self._paragraph_sources):
+                self._paragraph_sources[index] = paragraph_text
+        self._markdown_text = "\n\n".join(self._paragraph_sources)
+        self._status("Canlı Markdown biçimlendirmesi etkin.")
+
+    def _paragraphs(self):
+        try:
+            enum = self._source.getText().createEnumeration()
+        except Exception:
+            return ()
+        paragraphs = []
+        while enum.hasMoreElements():
+            paragraphs.append(enum.nextElement())
+        return paragraphs
+
+    def _cursor_offset(self):
+        try:
+            controller = self._source.getCurrentController()
+            view_cursor = controller.getViewCursor()
+            text = self._source.getText()
+            start = text.createTextCursor()
+            start.gotoStart(False)
+            start.gotoRange(view_cursor, True)
+            return len(start.getString())
+        except Exception:
+            return 0
+
+    def _cursor_paragraph_index(self):
+        offset = self._cursor_offset()
+        length = 0
+        for index, paragraph in enumerate(self._paragraphs()):
+            length += len(paragraph.getString()) + 1
+            if offset < length:
+                return index
+        return max(0, len(self._paragraph_sources) - 1)
+
+    def _start_cursor_poll(self):
+        if self._poll_timer is not None:
+            self._poll_timer.cancel()
+        self._poll_timer = threading.Timer(0.25, self._poll_cursor)
+        self._poll_timer.daemon = True
+        self._poll_timer.start()
+
+    def _poll_cursor(self):
+        if self._closed:
+            return
+        try:
+            self._async.addCallback(self, -1)
+        except Exception:
+            pass
+        self._start_cursor_poll()
+
+    def _sync_active_cursor(self):
+        if self._source_mode or self._syncing:
+            return
+        index = self._cursor_paragraph_index()
+        if index == self._active_index:
+            return
+        if self._active_index is not None:
+            self._hide_source_paragraph(self._active_index)
+        self._active_index = index
+        self._reveal_source_paragraph(index)
+
+    def _reveal_source_paragraph(self, index):
+        paragraphs = self._paragraphs()
+        if not 0 <= index < len(paragraphs):
+            return
+        if not 0 <= index < len(self._paragraph_sources):
+            self._paragraph_sources.extend(
+                [""] * (index - len(self._paragraph_sources) + 1)
+            )
+        source = self._paragraph_sources[index]
+        if not source:
+            source = paragraphs[index].getString()
+            self._paragraph_sources[index] = source
+        if paragraphs[index].getString() == source:
+            return
+        self._syncing = True
+        try:
+            paragraphs[index].setString(source)
+        finally:
+            self._syncing = False
+
+    def _hide_source_paragraph(self, index):
+        paragraphs = self._paragraphs()
+        if not 0 <= index < len(paragraphs):
+            return
+        text = paragraphs[index].getString()
         if looks_like_markdown(text):
-            self._render()
-        else:
-            self._markdown_text = markitdown_markdown(self._source)
-            self._status("Canlı Markdown biçimlendirmesi etkin.")
+            self._format_paragraph(index, text)
+        if 0 <= index < len(self._paragraph_sources):
+            self._paragraph_sources[index] = text
+
+    def _format_paragraph(self, index, text):
+        html = html_for_markdown(text)
+        path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", suffix=".html", delete=False
+            ) as output:
+                path = output.name
+                output.write(html)
+            paragraphs = self._paragraphs()
+            if not 0 <= index < len(paragraphs):
+                return
+            paragraph = paragraphs[index]
+            cursor = self._source.getText().createTextCursorByRange(paragraph)
+            cursor_offset = self._cursor_offset()
+            self._syncing = True
+            try:
+                cursor.setString("")
+                cursor.insertDocumentFromURL(
+                    uno.systemPathToFileUrl(path),
+                    (property_value("FilterName", "HTML (StarWriter)"),),
+                )
+                self._restore_cursor(cursor_offset)
+            finally:
+                self._syncing = False
+        finally:
+            if path is not None:
+                os.unlink(path)
 
     def _render(self):
         text = self._source.getText().getString()
@@ -426,6 +564,7 @@ class LiveMarkdownSession(unohelper.Base, XEventListener, XCallback):
                 )
                 self._source.setModified(True)
                 self._markdown_text = text
+                self._paragraph_sources = split_markdown_blocks(text)
                 self._restore_cursor(cursor_offset)
             finally:
                 self._syncing = False
@@ -475,6 +614,7 @@ class LiveMarkdownSession(unohelper.Base, XEventListener, XCallback):
             return
         self._source_mode = False
         self._markdown_text = self._source.getText().getString()
+        self._paragraph_sources = split_markdown_blocks(self._markdown_text)
         self._render()
 
     def get_markdown(self):
@@ -497,6 +637,9 @@ class LiveMarkdownSession(unohelper.Base, XEventListener, XCallback):
             if self._timer is not None:
                 self._timer.cancel()
                 self._timer = None
+            if self._poll_timer is not None:
+                self._poll_timer.cancel()
+                self._poll_timer = None
         try:
             self._source.removeModifyListener(self._listener)
         except DisposedException:
