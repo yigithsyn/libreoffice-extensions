@@ -8,7 +8,6 @@ from com.sun.star.awt import (
     XActionListener,
     XFocusListener,
     XKeyHandler,
-    XKeyListener,
     XTopWindowListener,
     XWindowListener,
 )
@@ -29,6 +28,7 @@ FACTORY_IMPLEMENTATION = "org.yigithsyn.calc.ipythonconsole.SidebarFactory"
 RESOURCE_PREFIX = "private:resource/toolpanel/IPythonConsoleFactory/"
 PANEL_RESOURCE = RESOURCE_PREFIX + "IPythonConsolePanel"
 RETURN_KEY = uno.getConstantByName("com.sun.star.awt.Key.RETURN")
+MOD1_KEY = uno.getConstantByName("com.sun.star.awt.KeyModifier.MOD1")
 UP_KEY = uno.getConstantByName("com.sun.star.awt.Key.UP")
 DOWN_KEY = uno.getConstantByName("com.sun.star.awt.Key.DOWN")
 TAB_KEY = uno.getConstantByName("com.sun.star.awt.Key.TAB")
@@ -105,7 +105,8 @@ class SidebarPanel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
         )
         startup_message = (
             "IPython konsolu (LibreOffice Python)\n"
-            "Komutu Enter veya Çalıştır ile gönderin.\n"
+            "Enter: yeni satır | Çalıştır: Ctrl+Enter veya düğme\n"
+            "Geçmiş: Ctrl+yukarı/aşağı.\n"
             "Kısa yardım için %calc_yardim yazın.\n"
         )
         if self._session.startup_errors:
@@ -133,7 +134,13 @@ class SidebarPanel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
             "com.sun.star.awt.UnoControlEdit",
             "com.sun.star.awt.UnoControlEditModel",
             "command",
-            {"MultiLine": False, "Border": 1, "Tabstop": True},
+            {
+                "MultiLine": True,
+                "VScroll": True,
+                "HScroll": False,
+                "Border": 1,
+                "Tabstop": True,
+            },
         )
         run_button = self._create_control(
             context,
@@ -158,16 +165,14 @@ class SidebarPanel(unohelper.Base, XUIElement, XToolPanel, XSidebarPanel):
         self._listeners = [
             ConsoleActionListener(self._run_command),
             ConsoleActionListener(self._clear_output),
-            ConsoleKeyListener(self._run_command),
             ConsoleInputHandler(
                 parent_window.getToolkit(), self._previous_command,
-                self._next_command, self._complete_command
+                self._next_command, self._complete_command, self._run_command
             ),
         ]
         run_button.addActionListener(self._listeners[0])
         clear_button.addActionListener(self._listeners[1])
-        command.addKeyListener(self._listeners[2])
-        command.addFocusListener(self._listeners[3])
+        command.addFocusListener(self._listeners[2])
 
         resize_listener = PanelResizeListener(self, parent_window, container, header)
         parent_window.addWindowListener(resize_listener)
@@ -414,25 +419,12 @@ class PlotWindow(unohelper.Base, XWindowListener, XTopWindowListener):
         pass
 
 
-class ConsoleKeyListener(unohelper.Base, XKeyListener):
-    def __init__(self, callback):
-        self._callback = callback
-
-    def keyPressed(self, event):
-        if event.KeyCode == RETURN_KEY and event.Modifiers == 0:
-            self._callback(event)
-
-    def keyReleased(self, event):
-        pass
-
-    def disposing(self, event):
-        pass
-
-
 class ConsoleInputHandler(unohelper.Base, XFocusListener, XKeyHandler):
-    def __init__(self, toolkit, previous, next_command, complete):
+    def __init__(self, toolkit, previous, next_command, complete, run_command):
         self._toolkit = toolkit
-        self._callbacks = {UP_KEY: previous, DOWN_KEY: next_command, TAB_KEY: complete}
+        self._history_callbacks = {UP_KEY: previous, DOWN_KEY: next_command}
+        self._callbacks = {TAB_KEY: complete}
+        self._run_command = run_command
         self._active = False
 
     def focusGained(self, event):
@@ -449,7 +441,14 @@ class ConsoleInputHandler(unohelper.Base, XFocusListener, XKeyHandler):
             self._active = False
 
     def keyPressed(self, event):
-        callback = self._callbacks.get(event.KeyCode) if event.Modifiers == 0 else None
+        if event.Modifiers == MOD1_KEY:
+            if event.KeyCode == RETURN_KEY:
+                self._run_command(event)
+                return True
+            else:
+                callback = self._history_callbacks.get(event.KeyCode)
+        else:
+            callback = self._callbacks.get(event.KeyCode) if event.Modifiers == 0 else None
         if callback is None:
             return False
         callback()
@@ -481,13 +480,13 @@ class PanelResizeListener(unohelper.Base, XWindowListener):
         clear_button = self._container.getControl("clear")
         run_x = max(8, width - 108)
         clear_x = max(run_x + 52, width - 56)
-        input_y = max(8, height - 42)
+        input_y = max(8, height - 72)
 
         self._header.setPosSize(8, 8, max(40, width - 16), 20, 15)
         output.setPosSize(8, 30, max(40, width - 16), max(40, input_y - 38), 15)
-        command.setPosSize(8, input_y, max(32, run_x - 16), 30, 15)
-        run_button.setPosSize(run_x, input_y, 48, 30, 15)
-        clear_button.setPosSize(clear_x, input_y, 48, 30, 15)
+        command.setPosSize(8, input_y, max(32, run_x - 16), 60, 15)
+        run_button.setPosSize(run_x, input_y + 15, 48, 30, 15)
+        clear_button.setPosSize(clear_x, input_y + 15, 48, 30, 15)
 
     def windowResized(self, event):
         self.resize()

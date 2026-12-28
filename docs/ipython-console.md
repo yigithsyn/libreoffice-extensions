@@ -38,7 +38,7 @@ kurun; yol ve paket yöneticisi dağıtıma göre değişir. IPython yoksa eklen
 bunu konsolda açıkça bildirir; normal Python yorumlayıcısına sessizce geri
 dönmez. Paket kurulumundan sonra LibreOffice'i yeniden başlatın.
 
-Komut alanına aşağıdakini yazıp **Enter** veya **Çalıştır** ile gönderin:
+Komut alanına aşağıdakini yazıp **Ctrl+Enter** veya **Çalıştır** ile gönderin:
 
 ```ipython
 %calc_yardim
@@ -47,8 +47,11 @@ Komut alanına aşağıdakini yazıp **Enter** veya **Çalıştır** ile gönder
 Bu magic kısa kullanıcı yardımını çıktı alanına yazar. `%calc_yardim`
 eklentiye özgüdür; IPython'un `%pwd`, `%time` ve `%lsmagic` gibi magic
 komutları kullanılmaya devam eder. Aynı ad önceden kayıtlıysa üzerine
-yazılmaz ve başlangıçta çakışma bildirilir. Komutlar tek satırlık alana
-girilir; aşağıdaki çok satırlı örneklerde her satırı ayrı çalıştırın.
+yazılmaz ve başlangıçta çakışma bildirilir. Komut alanında **Enter** yeni satır
+ekler; bir döngü veya fonksiyon gövdesi gibi çok satırlı kodu **Ctrl+Enter**
+ya da **Çalıştır** ile tek seferde çalıştırın. Komut geçmişinde gezinmek için
+**Ctrl+Yukarı/Aşağı** tuşlarını kullanın; yukarı/aşağı okları kod alanında
+imleci hareket ettirir.
 
 ## Konsol ve hücreler
 
@@ -75,7 +78,9 @@ için ayrıca LibreOffice'in Python ortamına kurulmalıdır.
 
 Panelin üstünde kullanılan IPython ve Python sürümleri görünür. Konsol ayrı
 bir Jupyter kernel işlemi başlatmaz; IPython, LibreOffice içinde çalışır.
-Komutu **Enter** veya **Çalıştır** ile gönderebilirsiniz. Yeni oturumlarda
+Kodu çok satırlı alana yazın; **Enter** yeni satır ekler, **Ctrl+Enter** veya
+**Çalıştır** kodun tamamını gönderir. Komut geçmişi **Ctrl+Yukarı/Aşağı** ile
+gezilir. Yeni oturumlarda
 `math`, `numpy` ve `scipy` adları otomatik içe aktarılır. Eksik ya da
 yüklenemeyen bir modül, başlangıçta çıktı alanında hata ayrıntısıyla gösterilir.
 

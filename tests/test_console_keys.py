@@ -26,19 +26,6 @@ class ConsoleKeyTests(unittest.TestCase):
         cls.console = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.console)
 
-    def test_enter_runs_once_but_other_and_modified_keys_do_not(self):
-        events = []
-        listener = self.console.ConsoleKeyListener(events.append)
-        enter = SimpleNamespace(KeyCode=self.console.RETURN_KEY, Modifiers=0)
-
-        listener.keyPressed(SimpleNamespace(KeyCode=0, Modifiers=0))
-        listener.keyPressed(SimpleNamespace(KeyCode=self.console.RETURN_KEY, Modifiers=1))
-        listener.keyReleased(enter)
-        self.assertEqual(events, [])
-
-        listener.keyPressed(enter)
-        self.assertEqual(events, [enter])
-
     def test_history_and_completion_keys_are_scoped_to_focus(self):
         calls = []
 
@@ -51,17 +38,30 @@ class ConsoleKeyTests(unittest.TestCase):
 
         handler = self.console.ConsoleInputHandler(
             Toolkit(), lambda: calls.append("up"),
-            lambda: calls.append("down"), lambda: calls.append("tab")
+            lambda: calls.append("down"), lambda: calls.append("tab"),
+            lambda event: calls.append("run")
         )
         handler.focusGained(None)
         handler.focusGained(None)
-        self.assertTrue(handler.keyPressed(SimpleNamespace(KeyCode=self.console.UP_KEY, Modifiers=0)))
-        self.assertTrue(handler.keyPressed(SimpleNamespace(KeyCode=self.console.DOWN_KEY, Modifiers=0)))
+        self.assertFalse(handler.keyPressed(SimpleNamespace(KeyCode=self.console.UP_KEY, Modifiers=0)))
+        self.assertFalse(handler.keyPressed(SimpleNamespace(KeyCode=self.console.DOWN_KEY, Modifiers=0)))
+        self.assertTrue(handler.keyPressed(SimpleNamespace(
+            KeyCode=self.console.UP_KEY, Modifiers=self.console.MOD1_KEY
+        )))
+        self.assertTrue(handler.keyPressed(SimpleNamespace(
+            KeyCode=self.console.DOWN_KEY, Modifiers=self.console.MOD1_KEY
+        )))
         self.assertTrue(handler.keyPressed(SimpleNamespace(KeyCode=self.console.TAB_KEY, Modifiers=0)))
         self.assertFalse(handler.keyPressed(SimpleNamespace(KeyCode=self.console.TAB_KEY, Modifiers=1)))
+        self.assertFalse(handler.keyPressed(SimpleNamespace(
+            KeyCode=self.console.RETURN_KEY, Modifiers=0
+        )))
+        self.assertTrue(handler.keyPressed(SimpleNamespace(
+            KeyCode=self.console.RETURN_KEY, Modifiers=self.console.MOD1_KEY
+        )))
         handler.focusLost(None)
         handler.disposing(None)
-        self.assertEqual(calls, ["attach", "up", "down", "tab", "detach"])
+        self.assertEqual(calls, ["attach", "up", "down", "tab", "run", "detach"])
 
     def test_missing_matplotlib_is_reported(self):
         panel = self.console.SidebarPanel.__new__(self.console.SidebarPanel)

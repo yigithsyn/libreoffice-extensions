@@ -16,7 +16,8 @@ MAX_ROW = 1048576
 
 CALC_HELP = """\
 Calc IPython Konsolu - kısa yardım (%calc_yardim)
-Komut: Enter veya Çalıştır | Geçmiş: yukarı/aşağı | Tamamlama: Tab
+Kod alanı: Enter yeni satır | Çalıştır: Ctrl+Enter veya düğme
+Geçmiş: Ctrl+yukarı/aşağı | Tamamlama: Tab
 Aktif sayfa: A1, A1 = 5, read_range("A1:B2")
 Yazma: write_range("A1:B2", [[1, 2], [3, 4]])
 Formül: set_formula("C1", "=A1+B1")

@@ -45,20 +45,28 @@ try:
     panel = SidebarPanel(context, frame, frame.getContainerWindow(), "test")
     assert panel._output.getText().startswith(
         "IPython konsolu (LibreOffice Python)\n"
-        "Komutu Enter veya Çalıştır ile gönderin.\n"
+        "Enter: yeni satır | Çalıştır: Ctrl+Enter veya düğme\n"
+        "Geçmiş: Ctrl+yukarı/aşağı.\n"
         "Kısa yardım için %calc_yardim yazın.\n"
     )
+    assert panel._command.getModel().MultiLine
 
     with tempfile.TemporaryDirectory() as directory:
         panel._global_history = GlobalHistory(Path(directory) / "global.jsonl")
         panel._command.setText("%calc_yardim")
         panel._run_command(None)
         assert "Calc IPython Konsolu - kısa yardım" in panel._output.getText()
+        panel._command.setText("for n in range(3):\n    print(n)")
+        panel._run_command(None)
+        assert "0\n1\n2\n" in panel._output.getText()
         panel._command.setText("print('history-test')")
         panel._run_command(None)
         store = WorkbookHistory(document)
         store.append("=1+1")
-        assert store.read() == ["%calc_yardim", "print('history-test')", "=1+1"]
+        assert store.read() == [
+            "%calc_yardim", "for n in range(3):\n    print(n)",
+            "print('history-test')", "=1+1",
+        ]
         assert original.getCellByPosition(0, 0).getString() == "user data"
         sheet = sheets.getByName(HISTORY_SHEET + "_1")
         assert sheet.getCellByPosition(0, 0).getString() == HISTORY_MARKER

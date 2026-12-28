@@ -156,6 +156,19 @@ class ConsoleSessionTests(unittest.TestCase):
         self.assertTrue(session.execute("f()").endswith("42\n"))
         self.assertTrue(session.execute("sum(x for _ in range(2))").endswith("80\n"))
 
+    def test_multiline_loop_and_function_definitions_execute_as_a_cell(self):
+        session = console_runtime.ConsoleSession()
+        source = (
+            "def squares(limit):\n"
+            "    values = []\n"
+            "    for number in range(limit):\n"
+            "        values.append(number ** 2)\n"
+            "    return values\n"
+            "squares(4)"
+        )
+
+        self.assertTrue(session.execute(source).endswith("[0, 1, 4, 9]\n"))
+
     def test_interactive_sessions_have_separate_namespaces(self):
         first = console_runtime.ConsoleSession()
         second = console_runtime.ConsoleSession()
