@@ -9,7 +9,7 @@ from unittest.mock import Mock
 import h5py
 
 spec = importlib.util.spec_from_file_location(
-    "hdf_import", Path(__file__).resolve().parents[1] / "extension" / "hdf_import.py"
+    "hdf_import", Path(__file__).resolve().parents[1] / "calc-ams-adf-import" / "hdf_import.py"
 )
 if spec is None or spec.loader is None:
     raise RuntimeError("Unable to load hdf_import.py for tests.")

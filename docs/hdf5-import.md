@@ -1,4 +1,4 @@
-# AMS .adf Import eklentisi
+# Calc AMS .adf Import eklentisi
 
 LibreOffice Calc menüsünden HDF5 biçimindeki `.adf` veya HDF5 dosyası ve veri
 kümesi seçerek verileri yeni bir Calc çalışma kitabına aktarır. Kaynak dosya ve
@@ -43,7 +43,7 @@ kırpılmaz. Büyük veri kümeleri daha fazla zaman ve bellek gerektirebilir.
 1. LibreOffice'in Python ortamında `h5py` ve NumPy bulunduğundan emin olun.
    Dağıtım paketlerini kullanabilir veya
    `python3 -m pip install --user -r requirements.txt` çalıştırabilirsiniz.
-2. `dist/ams-adf-import-linux.oxt` dosyasını **Araçlar → Eklentiler** üzerinden
+2. `dist/calc-ams-adf-import.oxt` dosyasını **Araçlar → Eklentiler** üzerinden
    kurun ve LibreOffice'i yeniden başlatın.
 
 Linux okuyucusu, LibreOffice'in zaten çalıştığı Python ortamına eklenti içinden
@@ -51,7 +51,7 @@ yüklenir; ayrı bir Python süreci başlatılmaz.
 
 ### Windows 64-bit
 
-1. `dist/ams-adf-import-windows-x64.oxt` dosyasını **Araçlar → Eklentiler**
+1. `dist/calc-ams-adf-import.oxt` dosyasını **Araçlar → Eklentiler**
    üzerinden kurun ve LibreOffice'i yeniden başlatın.
 2. Windows paketi HDF5 okuyucusunu ve bağımlılıklarını içerir; ayrıca Python
    veya `h5py` kurulması gerekmez.

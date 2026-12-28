@@ -5,11 +5,12 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $outputDir = Join-Path $root 'dist'
-$output = Join-Path $outputDir 'ams-adf-import-windows-x64.oxt'
+$output = Join-Path $outputDir 'calc-ams-adf-import.oxt'
 $calendarOutput = Join-Path $outputDir 'calc-calendar.oxt'
 $ipythonOutput = Join-Path $outputDir 'calc-ipython-console.oxt'
+$markdownOutput = Join-Path $outputDir 'writer-markdown.oxt'
 if (-not $IsWindows -and $env:OS -ne 'Windows_NT') { throw 'Windows uzerinde derleme gereklidir.' }
-foreach ($target in @($output, $calendarOutput, $ipythonOutput)) {
+foreach ($target in @($output, $calendarOutput, $ipythonOutput, $markdownOutput)) {
     if ((Test-Path $target) -and -not $Force) { throw "Cikti zaten mevcut: $target. Yeniden olusturmak icin -Force kullanin." }
 }
 $null = New-Item -ItemType Directory -Path $outputDir -Force
@@ -29,11 +30,11 @@ try {
     }
     & $Python -m PyInstaller --noconfirm --onefile --console --collect-data setuptools --name hdf_worker `
         --distpath (Join-Path $temp 'dist') --workpath (Join-Path $temp 'work') `
-        --specpath $temp (Join-Path $root 'extension\hdf_worker.py')
+        --specpath $temp (Join-Path $root 'calc-ams-adf-import\hdf_worker.py')
     if ($LASTEXITCODE -ne 0) { throw "PyInstaller basarisiz oldu (kod $LASTEXITCODE)." }
     & $Python (Join-Path $root 'collect_licenses.py') (Join-Path $temp 'LICENSES')
     if ($LASTEXITCODE -ne 0) { throw "Lisans dosyalari toplanamadi (kod $LASTEXITCODE)." }
-    $files = 'META-INF', 'Addons.xcu', 'description.xml', 'hdf_import.py' | ForEach-Object { Join-Path $root "extension\$_" }
+    $files = 'META-INF', 'Addons.xcu', 'description.xml', 'hdf_import.py' | ForEach-Object { Join-Path $root "calc-ams-adf-import\$_" }
     $files += Join-Path $temp 'dist\hdf_worker.exe'
     $files += Join-Path $temp 'LICENSES'
     $zip = Join-Path $temp 'hdf5-import.zip'
@@ -63,12 +64,32 @@ try {
     }
     $ipythonZip = Join-Path $temp 'calc-ipython-console.zip'
     Compress-Archive -Path (Join-Path $ipythonStage '*') -DestinationPath $ipythonZip
+    $markdownSource = Join-Path $root 'markdown-writer-extension'
+    $markdownFiles = @(
+        'META-INF\manifest.xml',
+        'description.xml',
+        'registry\org\openoffice\Office\UI\Factories.xcu',
+        'registry\org\openoffice\Office\UI\Sidebar.xcu',
+        'icons\markdown.svg',
+        'markdown_writer.py',
+        'markdown_preview.py'
+    )
+    $markdownStage = Join-Path $temp 'markdown-writer-extension'
+    foreach ($relativePath in $markdownFiles) {
+        $stagedPath = Join-Path $markdownStage $relativePath
+        $null = New-Item -ItemType Directory -Path (Split-Path -Parent $stagedPath) -Force
+        Copy-Item -LiteralPath (Join-Path $markdownSource $relativePath) -Destination $stagedPath
+    }
+    $markdownZip = Join-Path $temp 'writer-markdown.zip'
+    Compress-Archive -Path (Join-Path $markdownStage '*') -DestinationPath $markdownZip
     Move-Item -LiteralPath $zip -Destination $output -Force:$Force
     Move-Item -LiteralPath $calendarZip -Destination $calendarOutput -Force:$Force
     Move-Item -LiteralPath $ipythonZip -Destination $ipythonOutput -Force:$Force
+    Move-Item -LiteralPath $markdownZip -Destination $markdownOutput -Force:$Force
     Write-Host "Olusturuldu: $output"
     Write-Host "Olusturuldu: $calendarOutput"
     Write-Host "Olusturuldu: $ipythonOutput"
+    Write-Host "Olusturuldu: $markdownOutput"
 }
 finally {
     $env:PATH = $originalPath

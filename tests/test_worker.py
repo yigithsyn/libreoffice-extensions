@@ -12,7 +12,7 @@ import h5py
 import numpy as np
 
 
-spec = importlib.util.spec_from_file_location("hdf_worker", Path(__file__).resolve().parents[1] / "extension" / "hdf_worker.py")
+spec = importlib.util.spec_from_file_location("hdf_worker", Path(__file__).resolve().parents[1] / "calc-ams-adf-import" / "hdf_worker.py")
 worker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(worker)
 

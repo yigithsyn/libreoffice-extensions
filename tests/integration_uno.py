@@ -7,7 +7,7 @@ from pathlib import Path
 import uno
 
 root = Path(__file__).resolve().parents[1]
-extension_dir = Path(os.environ.get("HDF5_EXTENSION_DIR", root / "extension"))
+extension_dir = Path(os.environ.get("HDF5_EXTENSION_DIR", root / "calc-ams-adf-import"))
 spec = importlib.util.spec_from_file_location("hdf_import", extension_dir / "hdf_import.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
