@@ -1,0 +1,66 @@
+{
+  "name": "calc-ams-adf-import-vscode",
+  "displayName": "Calc AMS .adf Import",
+  "description": "Import HDF5-based AMS ADF datasets to CSV from Visual Studio Code.",
+  "version": "0.1.0",
+  "publisher": "yigithsyn",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yigithsyn/libreoffice-extensions.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onCommand:calcAmsAdfImport.importDataset",
+    "onCommand:calcAmsAdfImport.importRadiationPattern"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "calcAmsAdfImport.importDataset",
+        "title": "AMS .adf Import: Veri Kümesini CSV'ye Aktar"
+      },
+      {
+        "command": "calcAmsAdfImport.importRadiationPattern",
+        "title": "AMS .adf Import: Radiation Pattern'i Frekansa Göre Aktar"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "calcAmsAdfImport.importDataset",
+          "when": "resourceExtname == .adf || resourceExtname == .hdf || resourceExtname == .h5 || resourceExtname == .hdf5 || resourceExtname == .he5",
+          "group": "navigation"
+        },
+        {
+          "command": "calcAmsAdfImport.importRadiationPattern",
+          "when": "resourceExtname == .adf || resourceExtname == .hdf || resourceExtname == .h5 || resourceExtname == .hdf5 || resourceExtname == .he5",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Calc AMS .adf Import",
+      "properties": {
+        "calcAmsAdfImport.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "description": "Path to a Python interpreter with h5py and NumPy installed."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "node prepare.js",
+    "test": "node --test",
+    "package": "vsce package --out ../dist/calc-ams-adf-import-vscode.vsix"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.2.1"
+  }
+}

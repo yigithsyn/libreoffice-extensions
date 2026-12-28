@@ -13,6 +13,7 @@ env/
 build/
 /dist/
 *.spec
+/tests/test/
 
 # Editor and OS files
 .vscode/

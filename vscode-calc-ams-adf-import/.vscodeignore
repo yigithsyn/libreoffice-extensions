@@ -1,0 +1,6 @@
+.gitignore
+package-lock.json
+prepare.js
+node_modules/**
+test/**
+*.vsix

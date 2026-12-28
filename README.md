@@ -13,6 +13,10 @@ her eklentinin kendi belgesindedir.
 
 - [Writer Markdown](./docs/writer-markdown.md) — Writer belgesinde Markdown sözdizimini yazarken canlı olarak biçimlendirir; kenar çubuğu kullanılmaz.
 
+## VS Code eklentileri
+
+- [Calc AMS .adf Import for VS Code](./vscode-calc-ams-adf-import/README.md) — HDF5 tabanlı ADF dosyalarındaki veri kümelerini ve Radiation Pattern frekans dilimlerini CSV olarak dışa aktarır. Çıktılar kaynak dosyanın yanında, uzantısız dosya adıyla açılan klasöre yazılır; dosyalarda kaynak yolu ve sütun bilgisi yorum satırı olarak bulunur.
+
 Önceden kurulmuş Python Calc İşlevleri eklentisi, LibreOffice'te **Araçlar →
 Eklentiler** üzerinden ayrıca kaldırılmalıdır.
 
@@ -22,4 +26,6 @@ Eklentiler** üzerinden ayrıca kaldırılmalıdır.
 - Windows 64-bit: `.\build.ps1 -Python "C:\Program Files\LibreOffice\program\python.exe" -Force` komutu eklentileri oluşturur; ayrıntılar [derleme talimatlarında](./docs/calc-ams-adf-import.md#derleme).
 
 Derleme çıktıları `calc-ams-adf-import.oxt`, `calc-calendar.oxt`,
-`calc-ipython.oxt` ve `writer-markdown.oxt` dosyalarıdır.
+`calc-ipython.oxt` ve `writer-markdown.oxt` dosyalarıdır. VS Code `.vsix`
+paketi, [VS Code eklenti yönergelerinde](./vscode-calc-ams-adf-import/README.md#build-and-test)
+anlatıldığı gibi ayrı oluşturulur.
