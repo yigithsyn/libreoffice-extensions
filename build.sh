@@ -5,7 +5,7 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 output_dir="$root/dist"
 hdf_output="$output_dir/calc-ams-adf-import.oxt"
 calendar_output="$output_dir/calc-calendar.oxt"
-ipython_output="$output_dir/calc-ipython-console.oxt"
+ipython_output="$output_dir/calc-ipython.oxt"
 markdown_output="$output_dir/writer-markdown.oxt"
 hdf_temporary="$hdf_output.tmp"
 calendar_temporary="$calendar_output.tmp"
@@ -39,7 +39,7 @@ with ZipFile(sys.argv[2], "w", ZIP_DEFLATED) as archive:
 calendar_files = ("META-INF/manifest.xml", "Addons.xcu", "Jobs.xcu", "description.xml", "calc_calendar.py", "calendar_core.py")
 with ZipFile(sys.argv[3], "w", ZIP_DEFLATED) as archive:
     for name in calendar_files:
-        archive.write(root / "calendar-extension" / name, name)
+        archive.write(root / "calc-calendar" / name, name)
 
 ipython_files = (
     "META-INF/manifest.xml",
@@ -54,7 +54,7 @@ ipython_files = (
 )
 with ZipFile(sys.argv[4], "w", ZIP_DEFLATED) as archive:
     for name in ipython_files:
-        archive.write(root / "ipython-extension" / name, name)
+        archive.write(root / "calc-ipython" / name, name)
 
 markdown_files = (
     "META-INF/manifest.xml",
@@ -67,7 +67,7 @@ markdown_files = (
 )
 with ZipFile(sys.argv[5], "w", ZIP_DEFLATED) as archive:
     for name in markdown_files:
-        archive.write(root / "markdown-writer-extension" / name, name)
+        archive.write(root / "writer-markdown" / name, name)
 PY
 mv -f "$hdf_temporary" "$hdf_output"
 mv -f "$calendar_temporary" "$calendar_output"

@@ -6,7 +6,7 @@ import unittest
 from types import SimpleNamespace
 
 
-path = Path(__file__).resolve().parents[1] / "ipython-extension" / "console_history.py"
+path = Path(__file__).resolve().parents[1] / "calc-ipython" / "console_history.py"
 spec = importlib.util.spec_from_file_location("console_history", path)
 if spec is None or spec.loader is None:
     raise RuntimeError("Unable to load console_history.py for tests.")

@@ -17,7 +17,7 @@ except ImportError:
 class MarkdownPreviewTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        path = Path(__file__).resolve().parents[1] / "markdown-writer-extension" / "markdown_preview.py"
+        path = Path(__file__).resolve().parents[1] / "writer-markdown" / "markdown_preview.py"
         spec = importlib.util.spec_from_file_location("markdown_preview", path)
         cls.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.module)

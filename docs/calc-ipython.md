@@ -21,7 +21,7 @@ derleyicisi gerektirmez.
 
 ## Kurulum ve ilk kullanım
 
-`dist/calc-ipython-console.oxt` dosyasını **Araçlar → Eklentiler** üzerinden
+`dist/calc-ipython.oxt` dosyasını **Araçlar → Eklentiler** üzerinden
 kurup LibreOffice'i yeniden başlatın. Calc'ta **Görünüm → Kenar Çubuğu** açık
 olduğunda IPython panelini seçin. Güncellemeden sonra da LibreOffice'i yeniden
 başlatın.

@@ -9,7 +9,7 @@ import uno
 
 
 root = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(root / "ipython-extension"))
+sys.path.insert(0, str(root / "calc-ipython"))
 from console_history import GlobalHistory, HISTORY_MARKER, HISTORY_SHEET, WorkbookHistory
 from ipython_console import SidebarPanel
 

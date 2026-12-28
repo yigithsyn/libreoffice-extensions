@@ -43,4 +43,4 @@ korunur.
 - Linux: `./build.sh --force` tüm eklentileri oluşturur.
 - Windows 64-bit: `.\build.ps1 -Python "C:\Program Files\LibreOffice\program\python.exe" -Force`
   eklentileri oluşturur. Bağımlılıklar için
-  [AMS .adf Import derleme talimatlarına](./hdf5-import.md#derleme) bakın.
+  [Calc AMS .adf Import derleme talimatlarına](./calc-ams-adf-import.md#derleme) bakın.

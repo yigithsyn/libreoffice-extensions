@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 
 RUNTIME_PATH = (
     Path(__file__).resolve().parents[1]
-    / "ipython-extension"
+    / "calc-ipython"
     / "console_runtime.py"
 )
 spec = importlib.util.spec_from_file_location("console_runtime", RUNTIME_PATH)

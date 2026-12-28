@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 
-CORE_PATH = Path(__file__).resolve().parents[1] / "calendar-extension" / "calendar_core.py"
+CORE_PATH = Path(__file__).resolve().parents[1] / "calc-calendar" / "calendar_core.py"
 spec = importlib.util.spec_from_file_location("calendar_core", CORE_PATH)
 if spec is None or spec.loader is None:
     raise RuntimeError("Unable to load calendar_core.py for tests.")

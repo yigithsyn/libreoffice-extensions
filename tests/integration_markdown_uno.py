@@ -7,7 +7,7 @@ import time
 import uno
 
 root = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(root / "markdown-writer-extension"))
+sys.path.insert(0, str(root / "writer-markdown"))
 from markdown_preview import PreviewSession
 from markdown_writer import SidebarPanel
 

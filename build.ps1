@@ -7,7 +7,7 @@ $root = $PSScriptRoot
 $outputDir = Join-Path $root 'dist'
 $output = Join-Path $outputDir 'calc-ams-adf-import.oxt'
 $calendarOutput = Join-Path $outputDir 'calc-calendar.oxt'
-$ipythonOutput = Join-Path $outputDir 'calc-ipython-console.oxt'
+$ipythonOutput = Join-Path $outputDir 'calc-ipython.oxt'
 $markdownOutput = Join-Path $outputDir 'writer-markdown.oxt'
 if (-not $IsWindows -and $env:OS -ne 'Windows_NT') { throw 'Windows uzerinde derleme gereklidir.' }
 foreach ($target in @($output, $calendarOutput, $ipythonOutput, $markdownOutput)) {
@@ -39,10 +39,10 @@ try {
     $files += Join-Path $temp 'LICENSES'
     $zip = Join-Path $temp 'hdf5-import.zip'
     Compress-Archive -Path $files -DestinationPath $zip
-    $calendarFiles = 'META-INF', 'Addons.xcu', 'Jobs.xcu', 'description.xml', 'calc_calendar.py', 'calendar_core.py' | ForEach-Object { Join-Path $root "calendar-extension\$_" }
+    $calendarFiles = 'META-INF', 'Addons.xcu', 'Jobs.xcu', 'description.xml', 'calc_calendar.py', 'calendar_core.py' | ForEach-Object { Join-Path $root "calc-calendar\$_" }
     $calendarZip = Join-Path $temp 'calc-calendar.zip'
     Compress-Archive -Path $calendarFiles -DestinationPath $calendarZip
-    $ipythonSource = Join-Path $root 'ipython-extension'
+    $ipythonSource = Join-Path $root 'calc-ipython'
     $ipythonFiles = @(
         'META-INF\manifest.xml',
         'description.xml',
@@ -54,7 +54,7 @@ try {
         'console_history.py',
         'live_cells.py'
     )
-    $ipythonStage = Join-Path $temp 'ipython-extension'
+    $ipythonStage = Join-Path $temp 'calc-ipython'
     foreach ($relativePath in $ipythonFiles) {
         $sourcePath = Join-Path $ipythonSource $relativePath
         $stagedPath = Join-Path $ipythonStage $relativePath
@@ -62,9 +62,9 @@ try {
         $null = New-Item -ItemType Directory -Path $stagedDirectory -Force
         Copy-Item -LiteralPath $sourcePath -Destination $stagedPath
     }
-    $ipythonZip = Join-Path $temp 'calc-ipython-console.zip'
+    $ipythonZip = Join-Path $temp 'calc-ipython.zip'
     Compress-Archive -Path (Join-Path $ipythonStage '*') -DestinationPath $ipythonZip
-    $markdownSource = Join-Path $root 'markdown-writer-extension'
+    $markdownSource = Join-Path $root 'writer-markdown'
     $markdownFiles = @(
         'META-INF\manifest.xml',
         'description.xml',
@@ -74,7 +74,7 @@ try {
         'markdown_writer.py',
         'markdown_preview.py'
     )
-    $markdownStage = Join-Path $temp 'markdown-writer-extension'
+    $markdownStage = Join-Path $temp 'writer-markdown'
     foreach ($relativePath in $markdownFiles) {
         $stagedPath = Join-Path $markdownStage $relativePath
         $null = New-Item -ItemType Directory -Path (Split-Path -Parent $stagedPath) -Force

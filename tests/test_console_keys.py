@@ -16,7 +16,7 @@ except ImportError:
 class ConsoleKeyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        extension = Path(__file__).resolve().parents[1] / "ipython-extension"
+        extension = Path(__file__).resolve().parents[1] / "calc-ipython"
         sys.path.insert(0, str(extension))
         spec = importlib.util.spec_from_file_location(
             "ipython_console", extension / "ipython_console.py"

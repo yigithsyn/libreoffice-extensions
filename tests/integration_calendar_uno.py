@@ -7,7 +7,7 @@ import time
 import uno
 
 root = Path(__file__).resolve().parents[1]
-extension = root / "calendar-extension" / "calc_calendar.py"
+extension = root / "calc-calendar" / "calc_calendar.py"
 spec = importlib.util.spec_from_file_location("calc_calendar", extension)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
